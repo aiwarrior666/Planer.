@@ -1,7 +1,7 @@
 # Planer. – Projektwissen (Kopie von Track. v308)
 
 **Herkunft (19.12.2026, sein Wort: „Code und App 1 zu 1 kopieren für Planer etc., Kopie bauen und dann direkt aus Track. löschen, in einem Zug“):** Dieses Repository ist eine 1:1-Kopie von `aiwarrior666/Track.` (Stand v308). Geändert sind nur: Name „Planer.“ (Titel, Manifest, Anzeigename der iPhone-App), Kennungen der iPhone-App (`de.trackapp.planer`, Widget `de.trackapp.planer.Widget`, App-Gruppe `group.de.trackapp.planer`, Adressen `planerapp://` und `planerpunkt://`, Updates von `aiwarrior666.github.io/Planer./`), kein Hochladen auf den Server (`svDocs` gibt nichts zurück, sonst überschriebe die Kopie Track.s Dokumente `track-…`), keine GitHub-Workflows (privates Repository: Actions kosten Kontingent). Alles Weitere (Gesundheit, Training) ist noch mit drin; was davon raus soll, entscheidet er. Daten kommen über „Sicherung einlesen“ (gleiches Format `takt.v1`) aus Track.
-- Offen: Repository öffentlich machen (sonst keine GitHub Pages im kostenlosen Konto, also keine Updates und keine Web-App), App bauen (am Mac: `ios/bau.sh`), SideStore-Grenze von drei Apps mit kostenloser Apple-ID prüfen.
+- Stand 19.12. nachts: öffentlich, GitHub Pages an (https://aiwarrior666.github.io/Planer./, v308, ohne Fehler geprüft). Offen: Sicherung aus Track. einlesen (er), App bauen (am Mac: `ios/bau.sh`, oder auf sein Wort einmalig über GitHub), SideStore-Grenze prüfen (laut AltStore zählen Widgets nur als App-ID, nicht als aktive App: SideStore, Track., Planer. = 3).
 - Die Regeln unten sind die von Track. und gelten sinngemäß; Gedächtnis-Projekt vorerst „track“.
 
 # (übernommen) Track. – Projektwissen (App-Stand v308)
