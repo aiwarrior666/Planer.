@@ -1,0 +1,69 @@
+# iPhone-Hülle um die Web-App, dazu das Widget. Das Xcode-Projekt wird daraus mit XcodeGen erzeugt (am Mac, siehe ios/bau.sh und ios/mac.sh).
+# Der Ordner web/ entsteht erst beim Bauen: Er bekommt eine Kopie von index.html, damit es die App nur einmal im Projekt gibt.
+# Die Kennungen (de.trackapp.planer, das Widget darunter) dürfen sich nicht ändern: Nur so ersetzt eine neue Fassung die alte, und die Daten bleiben.
+name: Track
+options:
+  bundleIdPrefix: de.trackapp
+  deploymentTarget:
+    iOS: "18.0"
+  developmentLanguage: de
+settings:
+  base:
+    MARKETING_VERSION: "4.2"
+    CURRENT_PROJECT_VERSION: "37"
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    GENERATE_INFOPLIST_FILE: YES
+    INFOPLIST_KEY_CFBundleDisplayName: "Planer."
+    # Name der App-Gruppe (gemeinsamer Ordner von App und Widget). Bei Apple für alle Konten nur einmal vergeben: ios/mac.sh hängt deshalb die Team-Kennung an
+    # (group.de.trackapp.planer.TEAM, wie AltStore), der Bau bei GitHub nimmt diesen Namen, und AltStore benennt ihn beim Installieren selbst um.
+    TRACK_GRUPPE: group.de.trackapp.planer
+targets:
+  Track:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+      - path: Gemeinsam
+      - path: Schrift
+        buildPhase: resources
+        excludes: ["*.txt"]
+      - path: web
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - target: TrackWidget
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.trackapp.planer
+        PRODUCT_NAME: Track
+        INFOPLIST_FILE: Info/App.plist
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_NSHealthShareUsageDescription: "Track. trägt deine Läufe und Gym-Einheiten aus Health von selbst ein (Strecke, Dauer, Puls, Laufwerte der Uhr, VO2max, Ruhepuls), liest Schlaf und HRV für deinen Tagesplan mit Claude und übernimmt dein Gewicht aus anderen Apps."
+        INFOPLIST_KEY_NSHealthUpdateUsageDescription: "Track. schreibt dein Gewicht nach Health, damit es dort neben deinen anderen Werten steht."
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_ENTITLEMENTS: Info/Track.entitlements
+  TrackWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Widget
+      - path: Gemeinsam
+      - path: Schrift
+        buildPhase: resources
+        excludes: ["*.txt"]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.trackapp.planer.Widget
+        PRODUCT_NAME: TrackWidget
+        INFOPLIST_FILE: Info/Widget.plist
+        CODE_SIGN_ENTITLEMENTS: Info/Widget.entitlements
+schemes:
+  Track:
+    build:
+      targets:
+        Track: all
+    run:
+      config: Debug
+    archive:
+      config: Release

@@ -1,0 +1,11 @@
+web/
+Payload/
+*.ipa
+*.ipa.neu
+*.log
+simulator.png
+widget.png
+schnell-*.png
+pruefung-*.json
+build/
+*.xcodeproj

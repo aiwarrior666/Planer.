@@ -1,0 +1,20 @@
+
+# Bilder aus dem Test-Browser gehören nicht ins Repository (es ist öffentlich); nur die Symbole der App
+/*.png
+!/icon-*.png
+# Playwright auf einem eigenen PC (siehe BEREICHE.md, „Testen“): nicht ins Repository
+node_modules/
+package-lock.json
+package.json
+# Was beim Bauen der iPhone-App entsteht (ios/bau.sh, ios/mac.sh): nicht ins Repository, sonst blockiert es „git pull“ auf dem Mac
+ios/web/
+ios/build/
+ios/Track.xcodeproj/
+ios/*.log
+ios/Payload/
+ios/*.ipa
+ios/*.ipa.neu
+ios/*.png
+ios/pruefung-*.json
+ios/xcodegen/
+ios/xcodegen.zip
