@@ -1,4 +1,4 @@
-const C = 'takt-v333';
+const C = 'takt-v334';
 /* cache: 'reload' holt die neue Fassung am Browser-Cache vorbei (Pages schickt max-age=600), sonst speicherte ein neuer Worker die alte Seite (Audit 5.12.) */
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'].map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));

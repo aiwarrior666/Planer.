@@ -154,6 +154,8 @@ struct TerminZeile: View {
 /// Eine Zeile Notiz: Kreis zum Abhaken, Text (Tipp öffnet sie), Fälliges rechts in Farbe
 struct NotizZeile: View {
     let n: Stand.Notiz, heute: String, f: Farben, hoehe: CGFloat, verweis: Bool
+    /// Kleines Widget: nur die Fahne in ihrer Farbe, sonst bleibt vom Text nichts übrig
+    var knapp = false
 
     var body: some View {
         HStack(spacing: 6) {
@@ -173,7 +175,7 @@ struct NotizZeile: View {
             if let d = n.d {
                 HStack(spacing: 3) {
                     Image(systemName: "flag.fill").font(.system(size: 8))
-                    Text(d == heute ? "Heute" : NotizZeile.kurz(d)).font(.system(size: 11, weight: d <= heute ? .semibold : .regular))
+                    if !knapp { Text(d == heute ? "Heute" : NotizZeile.kurz(d)).font(.system(size: 11, weight: d <= heute ? .semibold : .regular)) }
                 }
                 .foregroundColor(d < heute ? f.rot : d == heute ? f.blau : f.leise).fixedSize()
             }
@@ -360,7 +362,7 @@ struct NotizenAnsicht: View {
                 }
                 .frame(height: 28).padding(.bottom, 4)
                 if notizen.isEmpty { Hinweis(text: "Alles erledigt", f: f) }
-                ForEach(zeilen, id: \.id) { NotizZeile(n: $0, heute: Ablage.tag(jetzt), f: f, hoehe: hoehe, verweis: !klein) }
+                ForEach(zeilen, id: \.id) { NotizZeile(n: $0, heute: Ablage.tag(jetzt), f: f, hoehe: hoehe, verweis: !klein, knapp: klein) }
                 Spacer(minLength: 0)
             }
         }

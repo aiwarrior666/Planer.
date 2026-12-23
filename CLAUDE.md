@@ -1,4 +1,4 @@
-# Planer. – Projektwissen (App-Stand v333)
+# Planer. – Projektwissen (App-Stand v334)
 
 Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn über den Server laden (`gedaechtnis_laden` mit `projekt` „planer“) und dessen Regeln befolgen; Stand und Entscheidungen dort festhalten. Das Ausführliche bleibt hier.
 
@@ -24,7 +24,7 @@ Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn über den Se
 - Verbindung zur iPhone-App: `hPost({ art, … })` hin, `window.TrackHuelle` zurück. Namen und Felder nur ergänzen, nie umdeuten (Liste in `IPHONE.md`).
 
 ## Veröffentlichen
-- `index.html` geändert: Nummer in `<span class="ver">v333</span>`, `sw.js` (`takt-v333`) und der Überschrift hier gemeinsam hochzählen, nie dieselbe zweimal. Die Stelle mit `ver` bleibt Zeichen für Zeichen so.
+- `index.html` geändert: Nummer in `<span class="ver">v334</span>`, `sw.js` (`takt-v334`) und der Überschrift hier gemeinsam hochzählen, nie dieselbe zweimal. Die Stelle mit `ver` bleibt Zeichen für Zeichen so.
 - Vorher `NODE_PATH=<ordner mit playwright> node tests/alle.js` grün; dann nach `main` (dauerhaft erlaubt, landet auf seinem Handy).
 - Öffentliches Repo: keine Schlüssel, keine Dateien oder Zahlen von ihm.
 - Die iPhone-App baut nur sein Mac, außer er sagt für einen Bau ausdrücklich „über GitHub“ (Workflow danach wieder löschen).
