@@ -1,0 +1,45 @@
+# EINMALIG (sein Wort 23.12.2026: „bau in github“): Ausnahme von der Regel „Apps baut nur der Mac“.
+# Baut die iPhone-App unsigniert auf einem Mac von GitHub und legt Planer.ipa unter „Releases“ ab. Danach wird diese Datei wieder gelöscht.
+name: iPhone-App einmalig bauen
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/ios-einmalig.yml', 'ios/**']
+permissions:
+  contents: write
+concurrency:
+  group: iphone-bau-einmalig
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: bash
+jobs:
+  bauen:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Bauen und im Simulator prüfen
+        timeout-minutes: 35
+        run: bash ios/bau.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Planer-iPhone
+          path: |
+            ios/Planer.ipa
+            ios/*.png
+            ios/pruefung-*.json
+            ios/*.log
+          if-no-files-found: ignore
+      - name: Als Download bereitstellen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd ios
+          gh release delete iphone-1-0 --yes --cleanup-tag 2>/dev/null || true
+          gh release create iphone-1-0 Planer.ipa --prerelease --target "$GITHUB_SHA" \
+            --title "Planer. 1.0 für das iPhone" \
+            --notes "Unsignierte App-Datei zum Installieren mit SideStore (über „+“ aus Dateien). Einmalig über GitHub gebaut."

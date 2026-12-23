@@ -3,6 +3,7 @@
 # Ergebnis im Ordner ios/: Planer.ipa (unsigniert, zum Installieren mit SideStore), simulator.png, widget*.png, schnell-*.png (Notiz, Termin), pruefung-1…3.json.
 # Die IPA entsteht erst, wenn alle Prüfungen bestanden sind.
 set -eo pipefail
+trap 'echo "ABBRUCH in Zeile $LINENO: $BASH_COMMAND"' ERR
 cd "$(dirname "$0")"
 rm -rf web build Payload Planer.ipa.neu Planer.ipa simulator.png widget*.png schnell-*.png pruefung-*.json
 
