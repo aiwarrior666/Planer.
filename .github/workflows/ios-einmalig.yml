@@ -15,19 +15,24 @@ defaults:
     shell: bash
 jobs:
   bauen:
-    runs-on: macos-15
-    timeout-minutes: 40
+    # GitHub hatte am 23.12. keine freien Macs (macos-15): auf mehreren Sorten versuchen, eine reicht
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-15, macos-15-intel, macos-26]
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - name: Bauen und im Simulator prüfen
-        timeout-minutes: 35
+        timeout-minutes: 55
         run: bash ios/bau.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Planer-iPhone
+          name: Planer-iPhone-${{ matrix.mac }}
           path: |
             ios/Planer.ipa
             ios/*.png
@@ -35,6 +40,7 @@ jobs:
             ios/*.log
           if-no-files-found: ignore
       - name: Als Download bereitstellen
+        if: matrix.mac != 'macos-26'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
