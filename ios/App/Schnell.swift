@@ -2,17 +2,13 @@ import SwiftUI
 import UIKit
 import WidgetKit
 
-/// Schnelleingabe: Die Knöpfe „Notiz“, „Ausgabe“ und (ab 1.6) „Termin“ im Widget öffnen die App nur mit einem Eingabefeld (planerpunkt://schnell/notiz).
+/// Schnelleingabe: Das Plus im Widget öffnet die App nur mit einem Eingabefeld (planerpunkt://schnell/notiz).
 /// Nach dem Bestätigen geht die App von selbst zurück auf den Home-Bildschirm. Näher kommt man an ein Popup nicht heran:
 /// Ein Widget darf selbst keine Tastatur zeigen.
-/// Bei „Ausgabe“ lässt sich oben auf Einnahme umstellen und darunter das Konto wählen (seit 0.5), damit die Buchung gleich im Vermögen mitrechnet.
-/// Ab 3.0 (sein Wunsch 8.12.: E-Roller, bar, PayPal „schnell tracken und die Kategorie gleich dazu“) unter dem Betrag die Kategorien als Pillen,
-/// die meistbenutzten zuerst (kats im Stand). Ohne Wahl sortiert die App wie bisher selbst ein (Händler, sonst „Sonstiges“).
-/// Bei „Termin“ (sein Wunsch 28.11.: „nur so Popup wie bei Ausgabe oder Notiz, schnell und smooth“; bis 1.5 öffnete der Knopf das Blatt in der App) steht alles in einem Satz
-/// („Zahnarzt morgen 15 Uhr“, gelesen wie in der App, TerminLesen.swift), darunter was eingetragen wird und die Kalender, die er in der App zum Eintragen anbietet.
-/// Der Termin geht sofort in den Kalender von Apple (nicht über die Web-App): So steht er auch im großen Widget gleich da.
+/// Bei „Termin“ steht alles in einem Satz („Zahnarzt morgen 15 Uhr“, gelesen wie in der App, TerminLesen.swift), darunter was eingetragen wird und die Kalender,
+/// die er in der App zum Eintragen anbietet. Der Termin geht sofort in den Kalender von Apple: So steht er auch in den Widgets gleich da.
 enum Schnell: String {
-    case notiz, ausgabe, termin
+    case notiz, termin
 
     /// Zurück auf den Home-Bildschirm, wie ein Druck auf die Home-Taste
     static func nachHause() {
@@ -38,17 +34,8 @@ final class Lage: ObservableObject {
 
 struct Schnelleingabe: View {
     let art: Schnell
-    @Environment(\.colorScheme) private var schema
     @State private var text = ""
-    @State private var wofuer = ""
-    @State private var einnahme = false
-    @State private var konten: [Stand.Konto] = []
-    @State private var kats: [Stand.Konto] = []
-    /// Gewählte Kategorie (Kennung), leer = die App sortiert selbst ein
-    @State private var kat = ""
-    /// Gewähltes Konto: nil = noch keines · "" = „Kein Konto“ · sonst die Kennung
-    @State private var konto: String? = nil
-    /// Ob der Nutzer selbst ein Konto angetippt hat: Danach ändert ein neuer Stand der App die Wahl nicht mehr
+    /// Ob er selbst einen Kalender angetippt hat: Danach ändert ein neuer Stand der App die Wahl nicht mehr
     @State private var selbst = false
     // Termin (ab 1.6): Kalender zur Wahl, gewählter Kalender (leer = der von iOS), Erinnerungen aus der App, Zugriff, Fehler beim Speichern
     @State private var kals: [Stand.Kal] = []
@@ -59,114 +46,73 @@ struct Schnelleingabe: View {
     @State private var recht = Termine.shared.zustand
     @State private var fehler = ""
     @State private var speichert = false
-    @State private var gesichert = false   // Notiz und Ausgabe nur einmal: Ein Doppeltipp buchte zweimal (Audit 5.12.)
+    @State private var gesichert = false   // nur einmal: Ein Doppeltipp legte sonst zwei Notizen an
 
-    /// Betrag in Cent (deutsches Komma oder Punkt)
-    private var cent: Double { ((Double(text.replacingOccurrences(of: ",", with: ".")) ?? 0) * 100).rounded() }
-    /// Bei Ausgabe und Einnahme: Betrag über 0 und, wenn es Konten gibt, eine Wahl (auch „Kein Konto“ ist eine)
     private var gueltig: Bool {
-        if art == .notiz { return !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-        if art == .termin { return !lesung.t.isEmpty && recht == "an" && !speichert }
-        return cent > 0 && cent <= 1e9 && (konten.isEmpty || konto != nil)
+        art == .notiz ? !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty : !lesung.t.isEmpty && recht == "an" && !speichert
     }
 
     /// Was der Satz hergibt: Titel, Tag, Uhrzeit (wie in der App)
     private var lesung: TerminLesen.Ergebnis { TerminLesen.lesen(text, Date()) }
 
     var body: some View {
-        let f = Farben(dunkel: schema == .dark)
-        let frage = einnahme ? "Woher? (kann leer bleiben)" : "Wofür? (kann leer bleiben)"
+        let f = Farben(Ablage.lesen())
         ZStack(alignment: .top) {
             // Tipp daneben bricht ab, aber nur solange nichts getippt ist: Ein Fehltipp soll keinen Text kosten
-            f.seite.ignoresSafeArea().onTapGesture { if text.isEmpty && wofuer.isEmpty { schliessen() } }
+            f.seite.ignoresSafeArea().onTapGesture { if text.isEmpty { schliessen() } }
             VStack(spacing: 16) {
                 VStack(alignment: .leading, spacing: 10) {
-                    if art != .ausgabe {
-                        Text(art == .notiz ? "Notiz" : "Termin").font(.system(size: 13, weight: .semibold)).foregroundColor(f.blass)
-                    } else {
-                        HStack(spacing: 8) {
-                            pille("Ausgabe", !einnahme, f) { einnahme = false }
-                            pille("Einnahme", einnahme, f) { einnahme = true }
-                        }
-                        .padding(.vertical, -4)   // die Tippfläche der Pillen reicht je 4 pt über die Reihe hinaus (siehe pille)
-                    }
+                    Titel(text: art == .notiz ? "Notiz" : "Termin", groesse: 17, f: f)
                     HStack(spacing: 10) {
-                        Eingabefeld(text: $text, platzhalter: art == .notiz ? "Was möchtest du notieren?" : art == .termin ? "z. B. Zahnarzt morgen 15 Uhr" : "0,00",
-                                    zahl: art == .ausgabe, farben: f, fertig: sichern)
+                        Eingabefeld(text: $text, platzhalter: art == .notiz ? "Was willst du festhalten?" : "Zahnarzt morgen 15 Uhr", farben: f, fertig: sichern)
                             .frame(height: 34)
-                        if art == .ausgabe { Text("€").font(.system(size: 24, weight: .semibold, design: .rounded)).foregroundColor(f.blass) }
                         Button(action: sichern) {
                             Image(systemName: "checkmark").font(.system(size: 15, weight: .bold)).foregroundColor(gueltig ? .white : f.blass)
                                 .frame(width: 36, height: 36).background(gueltig ? f.blau : f.spur).clipShape(Circle())
                         }
                         .disabled(!gueltig)
                     }
-                    if art == .ausgabe && !einnahme && !kats.isEmpty {
-                        Rectangle().fill(f.spur).frame(height: 1)
-                        katReihe(f)
-                    }
-                    if art == .ausgabe {
-                        Rectangle().fill(f.spur).frame(height: 1)
-                        TextField(frage, text: $wofuer).font(.system(size: 15)).foregroundColor(f.schrift).tint(f.blau)
-                            .submitLabel(.done).onSubmit(sichern)
-                        if !konten.isEmpty {
-                            Rectangle().fill(f.spur).frame(height: 1)
-                            // Ohne Vorbelegung (mehrere Konten, noch keines benutzt) bleibt der Haken gesperrt, bis ein Konto oder „Kein Konto“ gewählt ist.
-                            // Das steht dann hier, und sobald ein Betrag da ist, in Blau.
-                            if konto == nil {
-                                Text("Konto wählen").font(.system(size: 12, weight: .medium)).foregroundColor(cent > 0 ? f.blau : f.blass)
-                            }
-                            kontenReihe(f)
-                        }
-                    }
                     if art == .termin { terminTeil(f) }
                 }
-                .padding(16).background(f.grund).clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .padding(16).background(f.grund).clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(f.linie, lineWidth: 1))
                 Button("Abbrechen", action: schliessen).font(.system(size: 15)).foregroundColor(f.blass)
             }
             .padding(.horizontal, 16).padding(.top, 56)
         }
-        // Nach einem Kaltstart aus dem Widget kommt der Stand der App erst, wenn die Eingabe schon zu sehen ist (bei der ersten Eingabe nach der
-        // Installation kennt der alte Stand noch gar keine Konten): Dann die Konten neu lesen, solange der Nutzer noch keines angetippt hat.
+        .environment(\.colorScheme, .dark)
+        // Nach einem Kaltstart aus dem Widget kommt der Stand der App erst, wenn die Eingabe schon zu sehen ist: dann die Kalender neu lesen, solange er noch keinen angetippt hat
         .onReceive(NotificationCenter.default.publisher(for: Halter.standNeu)) { _ in
-            if !selbst { kontenLaden(); kalenderLaden() }
+            if !selbst { kalenderLaden() }
         }
         .onAppear {
-            kontenLaden()
             kalenderLaden()
             // Noch nie gefragt: iOS fragt jetzt (die Abfrage liegt über der Eingabe); danach steht hier, ob er darf
             if art == .termin && recht == "fehlt" { Termine.shared.fragen { recht = Termine.shared.zustand } }
             // Nur für den Selbsttest im Bau: trägt von selbst etwas ein, damit geprüft ist, dass Speichern und Schließen gehen.
-            // Bei „Ausgabe“ stellt die Probe dazu auf Einnahme und wählt das zweite Konto.
             guard CommandLine.arguments.contains("-schnellprobe") else { return }
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
                 if art == .notiz {
                     text = "Schnell notiert"
-                } else if art == .termin {
-                    text = "Track Schnellprobe morgen 15 Uhr"
-                    if kals.count > 1 { kalender = kals[1].id; selbst = true }
                 } else {
-                    text = "4,20"
-                    einnahme = true
-                    if konten.count > 1 { konto = konten[1].id; selbst = true }
+                    text = "Planer Schnellprobe morgen 15 Uhr"
+                    if kals.count > 1 { kalender = kals[1].id; selbst = true }
                 }
                 sichern()
             }
         }
     }
 
-    /// Pille zum Wählen: gewählt blau mit weißer Schrift, sonst ruhig in der Schriftfarbe (wie die Chips im Blatt der App). Ein Tipp darauf lässt die Tastatur offen.
-    /// Zu sehen sind 32 pt Höhe, die Tippfläche ist 40 pt hoch: oben und unten je 4 pt mehr. Die Reihe, in der die Pille steht, nimmt diese 4 pt
-    /// mit einem negativen Rand wieder zurück, damit die Abstände bleiben.
+    /// Pille zum Wählen wie die Chips der App: gewählt im Glas-Ring, sonst leise. Ein Tipp darauf lässt die Tastatur offen.
+    /// Zu sehen sind 32 pt Höhe, die Tippfläche ist 44 pt hoch; die Reihe nimmt das mit einem negativen Rand wieder zurück.
     private func pille(_ titel: String, _ an: Bool, _ f: Farben, punkt: Color? = nil, _ tipp: @escaping () -> Void) -> some View {
         Button(action: tipp) {
             HStack(spacing: 6) {
-                // Termin: der Punkt in der Farbe des Kalenders, wie in der App
-                if let p = punkt { Circle().fill(p).frame(width: 7, height: 7).overlay(Circle().stroke(Color.white.opacity(an ? 0.9 : 0), lineWidth: 1)) }
-                Text(titel).font(.system(size: 13, weight: .medium)).foregroundColor(an ? .white : f.schrift).lineLimit(1)
+                if let p = punkt { Circle().fill(p).frame(width: 7, height: 7) }
+                Text(titel).font(.system(size: 13, weight: an ? .semibold : .medium)).foregroundColor(an ? f.schrift : f.blass).lineLimit(1)
             }
-            .padding(.horizontal, 12).frame(height: 32).background(an ? f.blau : f.spur).clipShape(Capsule())
-            .padding(.vertical, 4).contentShape(Rectangle())
+            .padding(.horizontal, 12).frame(height: 32).background { if an { Ring(rund: 16) } else { Capsule().fill(Color.white.opacity(0.05)) } }
+            .padding(.vertical, 6).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
@@ -177,7 +123,7 @@ struct Schnelleingabe: View {
         Rectangle().fill(f.spur).frame(height: 1)
         if recht == "nein" {
             HStack(spacing: 10) {
-                Text("Track. darf den Kalender nicht benutzen.").font(.system(size: 14)).foregroundColor(f.blass)
+                Text("Planer. darf den Kalender nicht benutzen.").font(.system(size: 14)).foregroundColor(f.blass)
                 Spacer(minLength: 0)
                 Button("Erlauben") {
                     if let ort = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(ort) }
@@ -208,7 +154,7 @@ struct Schnelleingabe: View {
                         .padding(.horizontal, 16)
                     }
                     .scrollDismissesKeyboard(.never)
-                    .padding(.horizontal, -16).padding(.vertical, -4)
+                    .padding(.horizontal, -16).padding(.vertical, -6)
                     .onAppear { if !kalender.isEmpty { DispatchQueue.main.async { leser.scrollTo(kalender, anchor: .center) } } }
                 }
             }
@@ -254,87 +200,15 @@ struct Schnelleingabe: View {
         if let stand = stand, stand.kals != nil { erZ = stand.erZ; erG = stand.erG }
     }
 
-    /// Konten als Pillen in einer Reihe, die sich seitlich schieben lässt (so ist auch auf einem schmalen Gerät nichts abgeschnitten); am Ende „Kein Konto“.
-    /// Die Reihe läuft links und rechts bis an den Rand der Karte (die Karte hat 16 pt Rand, die Pillen beginnen trotzdem bündig mit dem Rest):
-    /// Geht es rechts weiter, ist so fast immer eine angeschnittene Pille zu sehen.
-    private func kontenReihe(_ f: Farben) -> some View {
-        ScrollViewReader { leser in
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(konten, id: \.id) { eins in
-                        pille(Schnelleingabe.kurz(eins.n), konto == eins.id, f) { konto = eins.id; selbst = true }.id(eins.id)
-                    }
-                    pille("Kein Konto", konto == "", f) { konto = ""; selbst = true }
-                }
-                .padding(.horizontal, 16)
-            }
-            .scrollDismissesKeyboard(.never)
-            .padding(.horizontal, -16).padding(.vertical, -4)
-            .onAppear {
-                // Das vorbelegte Konto soll zu sehen sein, auch wenn es weiter hinten in der Reihe steht
-                if let wahl = konto, !wahl.isEmpty { DispatchQueue.main.async { leser.scrollTo(wahl, anchor: .center) } }
-            }
-        }
-    }
-
-    /// Kategorien als Pillen in einer Reihe zum Schieben, wie die Konten. Ein zweiter Tipp auf die gewählte hebt die Wahl wieder auf.
-    private func katReihe(_ f: Farben) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(kats, id: \.id) { k in
-                    pille(Schnelleingabe.kurz(k.n), kat == k.id, f) { kat = kat == k.id ? "" : k.id }
-                }
-            }
-            .padding(.horizontal, 16)
-        }
-        .scrollDismissesKeyboard(.never)
-        .padding(.horizontal, -16).padding(.vertical, -4)
-    }
-
-    /// Lange Kontonamen kürzen, damit eine Pille nicht die ganze Reihe füllt
+    /// Lange Namen kürzen, damit eine Pille nicht die ganze Reihe füllt
     private static func kurz(_ name: String) -> String { name.count > 22 ? String(name.prefix(21)) + "…" : name }
-
-    /// Konten aus dem letzten Stand der App. Vorbelegt ist das Konto, das die App im Blatt vorbelegen würde (zuletzt benutzt oder das einzige),
-    /// wenn es noch in der Liste steht. Was hier schon gebucht, aber von der App noch nicht übernommen wurde, zählt dabei als „zuletzt benutzt“:
-    /// das Konto des jüngsten Auftrags, der noch vorgemerkt ist. „Kein Konto“ wird nie von selbst gewählt.
-    private func kontenLaden() {
-        guard art == .ausgabe else { return }
-        let stand = Ablage.lesen()
-        var liste = stand?.konten ?? []
-        var vor = stand?.konto ?? ""
-        for auftrag in Ablage.eingang() {
-            if auftrag["art"] as? String == "ausgabe", let acc = auftrag["acc"] as? String, !acc.isEmpty { vor = acc }
-        }
-        // Für die Bilder und die Probe im Bau: drei Beispielkonten statt des Stands. Mit „-schnelloffen“ ist keines vorbelegt (mehrere Konten, noch keines benutzt).
-        if CommandLine.arguments.contains("-schnellkonten") {
-            liste = [Stand.Konto(id: "b1", n: "Girokonto"), Stand.Konto(id: "b2", n: "Sparkonto"), Stand.Konto(id: "b3", n: "Depot")]
-            vor = CommandLine.arguments.contains("-schnelloffen") ? "" : "b1"
-        }
-        kats = stand?.kats ?? []
-        if CommandLine.arguments.contains("-schnellkonten") {
-            kats = [Stand.Konto(id: "essen", n: "Lebensmittel"), Stand.Konto(id: "mobil", n: "Mobilität"), Stand.Konto(id: "ausgehen", n: "Essen gehen"), Stand.Konto(id: "sonst", n: "Sonstiges")]
-        }
-        konten = liste
-        konto = liste.contains(where: { $0.id == vor }) ? vor : nil
-    }
 
     private func sichern() {
         guard gueltig else { return }
         if art == .termin { return terminSichern() }
         guard !gesichert else { return }
         gesichert = true
-        if art == .notiz {
-            Ablage.notizDazu(text.trimmingCharacters(in: .whitespacesAndNewlines))
-        } else {
-            var auftrag: [String: Any] = ["art": "ausgabe", "a": cent, "n": wofuer.trimmingCharacters(in: .whitespacesAndNewlines), "kat": einnahme ? "" : kat, "k": einnahme ? "in" : "out"]
-            // acc nur, wenn es Konten gibt: die Kennung, leer heißt ausdrücklich „Kein Konto“. Ohne das Feld belegt die App wie bisher selbst vor.
-            if !konten.isEmpty, let wahl = konto { auftrag["acc"] = wahl }
-            Ablage.vormerken(auftrag)
-            // Nur in der Probe: den Auftrag zusätzlich ablegen, damit der Bau ihn prüfen kann
-            if CommandLine.arguments.contains("-schnellprobe"), let daten = try? JSONSerialization.data(withJSONObject: auftrag) {
-                try? daten.write(to: FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("schnellprobe.json"))
-            }
-        }
+        Ablage.notizDazu(text.trimmingCharacters(in: .whitespacesAndNewlines))
         WidgetCenter.shared.reloadAllTimelines()
         NotificationCenter.default.post(name: Halter.eingangDa, object: nil)
         UINotificationFeedbackGenerator().notificationOccurred(.success)
@@ -393,7 +267,6 @@ struct Schnelleingabe: View {
 struct Eingabefeld: UIViewRepresentable {
     @Binding var text: String
     let platzhalter: String
-    let zahl: Bool
     let farben: Farben
     let fertig: () -> Void
 
@@ -401,11 +274,11 @@ struct Eingabefeld: UIViewRepresentable {
 
     func makeUIView(context: Context) -> Feld {
         let feld = Feld()
-        feld.font = zahl ? UIFont.systemFont(ofSize: 28, weight: .semibold) : UIFont.systemFont(ofSize: 17)
+        feld.font = UIFont.systemFont(ofSize: 17)
         feld.textColor = UIColor(farben.schrift)
         feld.tintColor = UIColor(farben.blau)
         feld.attributedPlaceholder = NSAttributedString(string: platzhalter, attributes: [.foregroundColor: UIColor(farben.blass)])
-        feld.keyboardType = zahl ? .decimalPad : .default
+        feld.keyboardAppearance = .dark
         feld.returnKeyType = .done
         feld.autocapitalizationType = .sentences
         feld.delegate = context.coordinator

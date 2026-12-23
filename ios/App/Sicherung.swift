@@ -5,9 +5,9 @@ import WebKit
 
 /// Sicherung von selbst (seit 0.5). Die Web-App schickt den Text ihrer Sicherung, sobald sich etwas geändert hat
 /// (derselbe Text wie bei „Sicherung speichern“). Hier wird er als Datei abgelegt: eine je Tag, die 14 neuesten bleiben.
-/// Ort: der Ordner „Dokumente“ der App. In „Dateien“ steht er unter „Auf meinem iPhone › Track.“ (siehe Info/App.plist).
+/// Ort: der Ordner „Dokumente“ der App. In „Dateien“ steht er unter „Auf meinem iPhone › Planer.“ (siehe Info/App.plist).
 /// Wahlweise zusätzlich in einem Ordner, den der Nutzer wählt, z. B. in iCloud Drive: Der bleibt auch, wenn die App gelöscht wird.
-/// Die Dateien heißen track-automatisch-JJJJ-MM-TT.json, also anders als die von Hand gespeicherten (track-sicherung-…): Aufgeräumt
+/// Die Dateien heißen planer-automatisch-JJJJ-MM-TT.json, also anders als die von Hand gespeicherten (planer-sicherung-…): Aufgeräumt
 /// werden nur sie. Liegen im gewählten Ordner schon Sicherungen von Hand, bleiben die liegen.
 final class Sicherung {
     static let shared = Sicherung()
@@ -43,15 +43,15 @@ final class Sicherung {
         return treffer == (name.startIndex..<name.endIndex)
     }
 
-    /// Die Web-App schickt ihre Sicherung unter dem Namen track-sicherung-2026-11-18.json. Liefert den Namen der Datei dafür,
-    /// track-automatisch-2026-11-18.json, oder nil, wenn der geschickte Name nicht genau so aussieht.
+    /// Die Web-App schickt ihre Sicherung unter dem Namen planer-sicherung-2026-11-18.json. Liefert den Namen der Datei dafür,
+    /// planer-automatisch-2026-11-18.json, oder nil, wenn der geschickte Name nicht genau so aussieht.
     static func dateiname(_ name: String) -> String? {
-        guard passt(name, #"^track-sicherung-[0-9]{4}-[0-9]{2}-[0-9]{2}\.json$"#) else { return nil }
-        return "track-automatisch-" + String(name.dropFirst("track-sicherung-".count))
+        guard passt(name, #"^planer-sicherung-[0-9]{4}-[0-9]{2}-[0-9]{2}\.json$"#) else { return nil }
+        return "planer-automatisch-" + String(name.dropFirst("planer-sicherung-".count))
     }
 
-    /// Nur Dateien, die die App selbst abgelegt hat: track-automatisch-2026-11-18.json
-    static func eigene(_ name: String) -> Bool { passt(name, #"^track-automatisch-[0-9]{4}-[0-9]{2}-[0-9]{2}\.json$"#) }
+    /// Nur Dateien, die die App selbst abgelegt hat: planer-automatisch-2026-11-18.json
+    static func eigene(_ name: String) -> Bool { passt(name, #"^planer-automatisch-[0-9]{4}-[0-9]{2}-[0-9]{2}\.json$"#) }
 
     /// Namen der eigenen Sicherungen in einem Ordner, die älteste zuerst (das Datum steht im Namen)
     static func dateien(in wo: URL) -> [String] {
@@ -59,7 +59,7 @@ final class Sicherung {
         return alle.filter { eigene($0) }.sorted()
     }
 
-    /// Ob sich die neueste Sicherung in „Dokumente“ lesen lässt und von Track. stammt (für den Selbsttest)
+    /// Ob sich die neueste Sicherung in „Dokumente“ lesen lässt und von Planer. stammt (für den Selbsttest)
     static func neuesteLesbar() -> Bool {
         guard let name = dateien(in: ordner).last, let daten = try? Data(contentsOf: ordner.appendingPathComponent(name)),
               let inhalt = (try? JSONSerialization.jsonObject(with: daten)) as? [String: Any] else { return false }

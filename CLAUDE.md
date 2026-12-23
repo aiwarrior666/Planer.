@@ -1,80 +1,30 @@
-# Planer. – Projektwissen (Kopie von Track. v308)
+# Planer. – Projektwissen (App-Stand v333)
 
-**Herkunft (19.12.2026, sein Wort: „Code und App 1 zu 1 kopieren für Planer etc., Kopie bauen und dann direkt aus Track. löschen, in einem Zug“):** Dieses Repository ist eine 1:1-Kopie von `aiwarrior666/Track.` (Stand v308). Geändert sind nur: Name „Planer.“ (Titel, Manifest, Anzeigename der iPhone-App), Kennungen der iPhone-App (`de.trackapp.planer`, Widget `de.trackapp.planer.Widget`, App-Gruppe `group.de.trackapp.planer`, Adressen `planerapp://` und `planerpunkt://`, Updates von `aiwarrior666.github.io/Planer./`), kein Hochladen auf den Server (`svDocs` gibt nichts zurück, sonst überschriebe die Kopie Track.s Dokumente `track-…`), keine GitHub-Workflows (privates Repository: Actions kosten Kontingent). Alles Weitere (Gesundheit, Training) ist noch mit drin; was davon raus soll, entscheidet er. Daten kommen über „Sicherung einlesen“ (gleiches Format `takt.v1`) aus Track.
-- Stand 19.12. nachts: öffentlich, GitHub Pages an (https://aiwarrior666.github.io/Planer./, v308, ohne Fehler geprüft). Offen: Sicherung aus Track. einlesen (er), App bauen (am Mac: `ios/bau.sh`, oder auf sein Wort einmalig über GitHub), SideStore-Grenze prüfen (laut AltStore zählen Widgets nur als App-ID, nicht als aktive App: SideStore, Track., Planer. = 3).
-- Die Regeln unten sind die von Track. und gelten sinngemäß; Gedächtnis-Projekt vorerst „track“.
+Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn über den Server laden (`gedaechtnis_laden` mit `projekt` „planer“) und dessen Regeln befolgen; Stand und Entscheidungen dort festhalten. Das Ausführliche bleibt hier.
 
-# (übernommen) Track. – Projektwissen (App-Stand v308)
+## Was die App ist
+- „Planer.“ (mit Punkt): seine App für **Kalender, Notizen, Uni** auf dem iPhone, sonst nichts (sein Wort 23.12.2026: „ich brauche NUR Kalender, Notizen, Uni, Rest kann vorerst archiviert werden“). Drei Widgets: Kalender, Notizen, beides zusammen groß.
+- Herkunft: am 19.12.2026 1:1 aus Track. v308 kopiert, am 23.12. auf drei Bereiche reduziert und ins Aussehen von Stride. v332 gebracht. **Der volle alte Stand** (Woche, Arbeit, Finanzen, Gym, Gesundheit, alle Notizen und Tests dazu) liegt im Zweig `archiv-v308`. Etwas zurückholen: dort nachsehen, nicht neu erfinden.
+- Aussehen: `DESIGN.md` im Repo `aiwarrior666/Track.` gilt auch hier (nur dunkel, Titelpunkt in der Signaturfarbe, Gewähltes im Glas-Ring, Schrift und Rundung nur über Variablen, Tippflächen ab 44). Ändert Stride. das Design, hier nachziehen.
 
-Aarons Gedächtnis liegt im Repo `aiwarrior666/Obsidian`. Zu Beginn über den Server laden (`gedaechtnis_laden` mit `projekt` „track“; Weg und Rückfall: Skill `aarons-gedaechtnis`) und dessen Regeln befolgen. Stand und Log dort festhalten (`gedaechtnis_schreiben`), sobald etwas feststeht. Das Ausführliche bleibt in diesem Repo.
+## Dateien
+- `index.html`: die ganze App (CSS, Blätter als `<dialog>`, ein Script). Abschnitte im Script: `grep -n '/\* ---------- ' index.html`. Eigenes CSS am Ende des `<style>` unter „Planer. (v333)“.
+- `sw.js`, `manifest.webmanifest`, `icon-*.png`, `start/`: Web-App. `ios/`: iPhone-App (`IPHONE.md` lesen vor jeder Arbeit daran). `tests/alle.js`: alle Prüfungen (rund 15 s). `PROGRESS.md`: Stand und Offenes.
+- Auslieferung: GitHub Pages aus `main`, https://aiwarrior666.github.io/Planer./ ; die iPhone-App holt neue Fassungen von dort selbst, sobald die Nummer höher ist.
 
-## Dateien und Pflege
-- Diese Datei: nur was jede Sitzung braucht, unter 15 KB. Alles Weitere steht in den Nachschlagewerken; dort suchen und nur den passenden Abschnitt lesen.
-- `PROGRESS.md`: Stand, offene Probleme, am Mac zu Bauendes, am iPhone zu Prüfendes, gesammelte Wünsche, offene Vorschläge, nächste Schritte. Zu Beginn jeder Sitzung und nach jedem Zusammenfassen des Verlaufs lesen.
-- `BEREICHE.md`, Abschnitt je Fall:
-  - vor Arbeit an einem Bereich (Heute, Planer, Gewicht, Finanzen, Gym, Cardio, Termine, Einstellungen): „Bereiche“, „Entscheidungen je Bereich“, „Langfassungen aus CLAUDE.md“ und „Vorlieben mit Herleitung“ (dort auch, was ausgebaut ist und nicht wieder vorgeschlagen wird);
-  - vor einer neuen Ansicht, Liste oder Klappzeile: „Bausteine und Klappzeilen“;
-  - vor jeder Änderung am Aussehen: `DESIGN.md` (feste Regeln, sein Wort 17.12.; geprüft von `tests/design.js`), Herleitung in „Design im Einzelnen“;
-  - vor jeder Änderung an gespeicherten Daten, Sicherung oder Einlesen: „Datenmodell“;
-  - vor dem Schreiben eines Tests: „Testen“;
-  - vor Arbeit an Blättern, Feldern oder Tastatur: „iPhone-Besonderheiten“;
-  - zu Symbol, Startbildern, Kalender, Wochenleiste und Funktionen im Überblick: „Projekt und Aufbau“.
-- `ARCHIV.md`: Verlauf (ältere Versionen, Herleitungen, Zitate, Verworfenes). Nicht zu Beginn lesen, nur bei Bedarf durchsuchen; Überholtes aus den anderen Dateien kommt hierher statt ganz weg.
-- `PLAN-BELASTUNG.md`: Schlafscore, Belastung, Stress (Auftrag 19.12.); vor Arbeit daran lesen.
-- `PLAN-SERVER.md`: Plan Track. → Server (Daten für Claude, Rückweg als Notizen); vor jeder Arbeit daran lesen und nachziehen.
-- `IPHONE.md`: vor jeder Arbeit an `ios/`, am Abschnitt „iPhone-Hülle“ im Script, am Bau, und bevor ihm etwas zu AltStore, Xcode, Kurzbefehlen, Widget, Health oder Sicherung gesagt wird.
-- Nach jedem Arbeitsschritt `PROGRESS.md` nachziehen (unter „Erledigt“ nur die letzten rund zehn Versionen). Neue Entscheidungen mit kurzem Warum in den passenden Abschnitt der Nachschlagewerke; hierher nur, was jede Sitzung braucht. Veraltetes ersetzen statt anhängen; Stichpunkte, keine Code-Blöcke, keine Logs. Nach jedem veröffentlichten Thema Erledigtes und Doppeltes streichen.
-- Sichern: nach jedem Arbeitsschritt committen und hochladen, auch Zwischenstände (die Cloud-Umgebung wird nach einer Pause gelöscht). Am Ende jedes Chats die Projektdateien nachziehen, auch ohne Änderung am Code (seine Antworten, was er am iPhone sah, offene Fragen). Bei „zusammenfassen“, „compact“ oder „Pause“: erst nachziehen und hochladen, dann kurz bestätigen.
-- Das Repository ist öffentlich: keine Schlüssel und Passwörter (auch nicht im Chat), keine Dateien von ihm (Exporte, Sicherungen), keine Kalendernamen, keine Zahlen aus seinen Bildschirmfotos (Kontostände, Verdienst, Gewicht). Bilder aus dem Test-Browser nur im Arbeitsordner der Sitzung (scratchpad). Einzige Ausnahme mit seinem Ja: der Block `start-gym` in `index.html` (seine drei Pläne); für Weiteres dieser Art vorher fragen. Eigene Daten bekommt er als Datei im Format der Sicherung im Chat, nie eingecheckt.
-
-## Projekt
-- „Track.“ (mit Punkt): persönliche All-in-one-App für ihn selbst auf dem iPhone, clean, alltagstauglich; sie soll Fortschritt sichtbar machen, nicht nur Daten sammeln. Oberfläche und Kommentare auf Deutsch.
-- Eine Datei `index.html` (CSS im `<style>`, Blätter als `<dialog>`, JavaScript als eine IIFE), kein Build, keine Abhängigkeiten, kein Konto; lädt nichts von fremden Servern außer seinem eigenen (Abschnitt „Server“, `PLAN-SERVER.md`). PWA mit `sw.js` (Cache-Name `takt-vN`) und Manifest. Die Daten liegen in `localStorage` auf dem Gerät, der Server bekommt nur Kopien; deshalb ist die Sicherung wichtig.
-- Auslieferung: GitHub Pages aus `main`, https://aiwarrior666.github.io/Track./
-- Die iPhone-App (`ios/`, Swift, Widgets, Aktionen) zeigt `index.html` an und holt neue Versionen von selbst von Pages, sobald die Nummer in `<span class="ver">` höher ist. Der Inhalt wird nicht in Swift neu geschrieben; eine neue Installation braucht es nur für Änderungen unter `ios/`.
-- Bereiche und Kennungen: `heute`, `routinen` (Oberfläche „Planer“: Notizen, Woche, Arbeit, Uni), `gewicht`, `haushalt` („Finanzen“, nur das Haushaltsbuch), `training` („Gym“, im Code `kraft`, und „Cardio“). Interne Kennungen behalten den alten Namen (`takt.v1`, `takt.backup`, Cache `takt-vN`, `app: 'takt'`, `#routinen`): Umbenennen macht seine Daten, alte Sicherungen und Tests unbrauchbar.
+## Daten (nie verlieren)
+- Ein Eintrag `takt.v1` = `{ S, LY, W, MF, MY, T, K, N, E }`, die Namen bleiben (alte Sicherungen und Stride. lesen sie). Benutzt werden nur `N` (notes, uni) und `E` (Einstellungen). **S, LY, W, MF, MY, T, K** sind Archiv: gelesen und Zeichen für Zeichen wieder geschrieben (`ARCHIV`), nie geändert; ebenso in `N` die Arbeitszeiten (`work`), der Wochenplan (`wp`) und Altes. `tests/alle.js` prüft das.
+- Ändern nur über `ndoc.patch({…})` (`null` löscht, bleibt als Schlüssel stehen) und `setE()`. Neue Felder in `normN` bzw. `normE` eintragen.
+- Sicherung: Eine aus Stride. (oder Track.) wird eingelesen, übernommen werden Notizen, Uni, Arbeit, Finanzen; Gym, Läufe, Gewicht bleiben in Stride. Die eigene enthält sie deshalb nicht (sonst überschriebe sie dort Neueres).
+- Termine liegen nur in Apples Kalender; die App liest und schreibt über die iPhone-App (`kal…`, `TrackHuelle.termine`). `takt.termine` ist nur ein Ausschnitt für den schnellen Start.
 
 ## Code
-- Abschnitte im Script, markiert mit `/* ---------- Name ---------- */`: helpers, state, persistence, render, Gewicht, Haushalt, Finanzen: Haushaltsbuch, Training: Cardio, Training: Kraft, Kraft: Pläne und laufendes Training, Kalender wie in iOS, Planer: Notizen, Arbeit, Uni, Pflichten, Wochenplan, Termine, Heute und Woche, Datensicherung, Bereiche, Rückgängig, Graphen ablesen, Feinschliff, Anpassen, Wischgesten, iPhone-Hülle, Gesundheit: Nacht, Schlaf, Schlafscore, Erholung, Belastung, Stress, Seite, iPhone-Hülle (Fortsetzung: Haptik, Stand, Health, Eingang), Track.-Alter, Server, boot. `index.html` hat rund 9600 Zeilen: suchen und Ausschnitte lesen.
-- Muster je Bereich: eine `render…`-Funktion schreibt das HTML ihrer `.view` neu; ein Klick-Listener je Bereich wertet `data-…` aus (`data-h` Heute, `data-w` Gewicht, `data-m` Finanzen, `data-t` Training, `data-k` Gym, `data-la` laufendes Training, `data-x`/`data-xr` Blatt der Übung, `data-fold` Klappzeilen).
-- Daten: ein Eintrag `takt.v1` = `{ S, LY, W, MF, MY, T, K, N, E }`. Datum `YYYY-MM-DD` in Ortszeit, Monate `YYYY-MM`, Geld in Cent. Jede Gruppe läuft beim Laden durch ihre `norm…`-Funktion: neue Felder dort eintragen, sonst gehen sie verloren. Ändern nur über `patchW()`, `mfdoc`, `mdoc(jahr)`, `tdoc`, `kdoc`, `ndoc` mit `.patch({…})` (`null` löscht) und `setE()`; alles endet in `saveLocal()`, wer daran vorbei schreibt, ruft `hSoon()` und `sMerk()`. Gelöschtes bleibt als Schlüssel mit `null` stehen: nur Werte zählen, nie Schlüssel.
-- Abfragen nur über die Funktionen: Bereich an (`istAn(k)`, `anV()`, `erster()`), Kalender (`kalKann()`, `kalAn()`, `kalDa()`, `kalAm(tag)`), iPhone-App (`HUELLE`, zurück `window.TrackHuelle`). Termine bleiben in Apples Kalender, Track. speichert keine eigenen.
-- HTML entsteht als String: Nutzertexte und Kennungen aus den Daten immer durch `esc()`, auch in `data-…`-Attributen.
-- Blätter nur über `openDlg()` öffnen und `closeDlg()` schließen; das oberste offene Blatt ist `dialog[open]:not(.zu)`. Fokus ins erste Feld sofort mit `fokus(feld)`, nie nach `setTimeout` (sonst öffnet das iPhone keine Tastatur). Eingabefelder 16 px Schrift. Zahlen in langen Blättern über `openZ()`.
-- Seiten anpassen (v257): Jedes Kind einer Seite wird nach dem Zeichnen von selbst ein verschiebbarer Block (`layAn`, Schlüssel aus der Form, gespeichert in `E.lay`); was immer sichtbar bleiben muss, in `LAY_FEST`. Einzelheiten: `BEREICHE.md`, Gesundheit v257 und „Datenmodell“.
-- Klappzeilen nur über `foldHTML()` mit neuem, eindeutigem Schlüssel; „Hinzufügen“ über `secAct` oder `actRow`. Neue Wahl in den Einstellungen: auf die passende Unterseite, Zustand in `E` (`normE`).
-- Farben nur über CSS-Variablen (hell `:root`, dunkel im Block `prefers-color-scheme:dark`; `::backdrop` mit festen Werten). Neue Flächen nehmen `var(--rand)` oder `var(--rand-s)` und `--surface`/`--fill`, keine eigenen Schatten. Größen nur über die Grundwerte in `:root` (seit 17.12., `DESIGN.md`): Schrift `var(--t-…)`, Rundung `var(--r-…)`, `gap` nur 4·8·12·16·24, gedrückt/gesperrt über `--gedrueckt`, `--gesperrt`, `--nach…`; `tests/design.js` wird sonst rot. Eine Klasse mit eigenem `display` braucht `.klasse[hidden]{display:none}`.
-- Prozent aus Cent rechnen. Zahlen deutsch über `eur()`, `eur0()`, `kg()`, `kgn()`, `signed()`.
-- Zahlen aus Feldern nur über `dec()` (prüft die ganze Eingabe), `parseEur()` und im Gym `satzKg()`; ein Fehler wird gemeldet, nichts still gestrichen. Kurven: Die Linie endet im Punkt (`gEnd()`), `G_RAND` vor dem Rand; nur die Fläche (`gFlaeche()`) reicht bis zur Kante.
-- Wortwahl in der Oberfläche: „Gym“, „Finanzen“, „Planer“, „Einheit“ (ein Plan im Code, `K.plans[id]`, heißt „Einheit“ des Plans). Ihm gegenüber: „App“ für den Inhalt, „neue Installation“ für eine neue IPA.
-- Hell, dunkel und 320 px Breite müssen funktionieren; Bewegung fragt `ruhig()`.
-
-## iPhone-App: harte Grenzen
-- Nie ändern, sonst sind seine Daten oder Kurzbefehle weg: die Adresse `trackapp://lokal/index.html`, die Kennungen `de.trackapp.track` und `de.trackapp.track.Widget`, die App-Gruppe mit `stand.json` und `eingang.json`, Namen und Felder der Aktionen und Nachrichten (Liste in `IPHONE.md`, „Kern“). Felder nur ergänzen, nie umdeuten.
-- Die iPhone-App baut nur sein Mac, nie GitHub oder ein anderer Dienst (sein Wort 18.12.): kein Workflow, der eine App baut. Am Mac: `ios/bau.sh` (xcodegen ohne brew wie in `mac.sh`), `Track.ipa` nach iCloud Drive in den Ordner „Track.“; er installiert in SideStore über „+“ aus Dateien (`IPHONE.md`, „Bau am Mac“).
-- Jede andere Sitzung (Cloud, vom iPhone): Änderungen unter `ios/` nur schreiben und hochladen; in `PROGRESS.md` unter „Am Mac zu bauen“ eintragen, was geändert und nach dem Bau zu prüfen ist. Die nächste Sitzung am Mac baut und prüft alles in einem Zug; ihm sagen, dass die neue Installation erst dann kommt.
-- Erst prüfen, dann zusagen. Bei allem, was am iPhone passiert, die Unsicherheit dazusagen und ein Bildschirmfoto erbitten; nach Änderungen an Blättern oder Layout sagen, was er am iPhone prüfen soll.
-
-## Zusammenarbeit im Projekt
-- In Paketen arbeiten (sein Ja 9.12.: „erstmal 1–2 Tage alles umbauen, am Ende alles auf einmal testen“): Wünsche sammeln und nacheinander auf dem `claude/…`-Zweig bauen, nach jedem Schritt committen und hochladen, zwischendurch nur die Reihe des Bereichs (`node tests/<reihe>.js`). Erst am Ende des Pakets (nach ein bis zwei Tagen oder auf sein Wort): einmal hochzählen, `node tests/alle.js` und Grenztage, eine Veröffentlichung nach `main`, dann ihm sagen, was er am iPhone prüfen soll. Ganz ohne Tests nicht: Die App hält seine echten Daten.
-- Sparsam: Testausgabe auf Fehler und Summen kürzen. Bilder nur, wenn etwas neu aussieht, dann mit Beispieldaten.
-- „Erstmal nur merken“: den Wunsch nur in `PROGRESS.md` unter „Gesammelte Wünsche“ eintragen und hochladen, nichts bauen, bis er es sagt.
-- Möglichst immer clean (sein Wort 3.12.): ein Zeichen statt eines Worts, wo er es versteht (Rekord = goldener Pokal); keine Zusatzzeilen, Prozente oder Beschriftungen, die nichts Neues sagen. Im Zweifel weglassen.
-- Aussehen (sein Wort 9.12.: „zeig mir immer 3 Varianten zur Auswahl“): bei jeder Änderung am Aussehen drei Varianten als Bilder mit Beispieldaten zeigen und seine Wahl abwarten; die Buchstaben A, B, C stehen groß auf dem Bild über jeder Variante (sein Wort 10.12.: „weiß nicht, was was ist“); links daneben immer der heutige Stand zum Vergleich, beschriftet „Heute“ (sein Wort 17.12.: „Vergleich mit heute finde ich gut, IMMER einbauen“); Bilder im scratchpad.
-- Server (sein Wort 9.12.): Was in Track. dazukommt und Sinn macht, kommt ohne Nachfrage mit auf den Server, und was Claude dort ablegt und Track. braucht, kommt in Track.; Server und Gedächtnis dabei maximal schnell halten (kleine Dokumente, Tägliches in `track-heute`). Plan und Liste: `PLAN-SERVER.md`.
-- Bei einem neuen Teil vorher fragen, wo er liegen soll. Listen, die er selbst geordnet hat, ordnet die App nie um.
-
-## Testen
-- Fallen und Werkzeuge der Testreihen: `BEREICHE.md`, „Testen“.
-- Vor jeder Veröffentlichung muss `node tests/alle.js` „Alle Tests stimmen“ melden (drei Reihen gleichzeitig, rund 3 Minuten; einzelne Reihe: `node tests/<reihe>.js`). Schlägt nur der zeitempfindliche Gesten-Test fehl: einzeln wiederholen.
-- Rechnungen mit Datum (Monat, Jahr, Fenster über Tage, laufender Zeitraum) zusätzlich an Grenztagen: `node tests/grenzen.js [reihe …]` (sieben Tage von Monatsende bis Schaltjahr, ohne Angabe `gym`).
-- Vor jeder Fehlerkorrektur und jeder Änderung an Daten (aus der externen Prüfung, v288; Liste in `REVIEW.md`): festhalten, was erhalten bleiben muss; die neue Prüfung am alten Stand rot sehen; einen Gegenfall prüfen, in dem sich nichts ändern darf; den ganzen Weg gehen (eingeben, ändern, neu laden, sichern, getrennt einlesen) und den gespeicherten Stand prüfen, nicht nur die Anzeige. Tippflächen messen (`elementFromPoint`), Aussehen vorher und nachher im selben Zustand vergleichen.
-- Review (eigener, `/code-review`, Prüf-Agent): immer gegen die Prüfliste `REVIEW.md`. Nach neuer Rechnung oder neuem Datenmodell prüft zusätzlich ein frischer Agent: einer, bekommt nur Diff, `REVIEW.md` und diese Datei, nicht meine Begründung; rund 50 000–100 000 Tokens. Jeden Fund selbst nachprüfen. Vorher Zweck und Tokens nennen und sein Ja abwarten (sein Gedächtnis).
+- Nutzertexte und Kennungen immer durch `esc()`. Blätter über `openDlg()`/`closeDlg()`, Fokus sofort mit `fokus()`. Farben nur über Variablen. Bewegung fragt `ruhig()`.
+- Je Bereich eine `render…`-Funktion; Klicks: `data-h` (Kalender, Einstellungen), `data-n` (Notizen, Uni), `data-c` (Kalender im Vollbild).
+- Verbindung zur iPhone-App: `hPost({ art, … })` hin, `window.TrackHuelle` zurück. Namen und Felder nur ergänzen, nie umdeuten (Liste in `IPHONE.md`).
 
 ## Veröffentlichen
-- Zu Beginn prüfen, dass der Arbeitsordner auf dem Stand von `main` ist (`git fetch origin main`); sonst zuerst `main` holen.
-- Bei jeder Änderung an `index.html` gemeinsam hochzählen: Cache-Name in `sw.js` (`takt-v260` → `takt-v261`), `<span class="ver">v260</span>` im Blatt Einstellungen (`#esheet`) und die Nummer in der Überschrift dieser Datei. Die Stelle mit `ver` bleibt Zeichen für Zeichen so (keine weitere Klasse, kein Leerzeichen): Daran erkennt die iPhone-App eine neuere Fassung. Reine Änderungen an Markdown-Dateien brauchen keine neue Version.
-- Direkt vor dem Hochzählen noch einmal `git fetch origin main` und die Nummer dort ansehen: Parallele Sitzungen haben schon dieselbe Nummer zweimal vergeben, dann holt sich das iPhone die zweite Fassung nie (Audit 3.12.).
-- Was nach `main` geht, landet auf seinem Handy. Veröffentlichen nach `main` ist dauerhaft erlaubt: alles Neue ohne Nachfrage am Ende eines Pakets (siehe „In Paketen arbeiten“), sobald es fertig und getestet ist; reine Änderungen an den Projektdateien jederzeit. Ausnahme: „erstmal nur merken“. Andere Freigaben gelten nur für die laufende Sitzung.
-- Der Commit, der eine neue Version nach `main` bringt, trägt nie „[skip ci]“: sonst läuft bei GitHub kein Testlauf (v266 ging so ungetestet raus, Audit 11.12.). „[skip ci]“ nur für reine Notizen.
-- Nach dem Hochladen einmal rund 45 Sekunden warten, dann einmal prüfen: `node tests/live.js`, oder über GitHub, dass der Lauf „pages build and deployment“ für den Commit erfolgreich war. Erst dann die Version nennen.
+- `index.html` geändert: Nummer in `<span class="ver">v333</span>`, `sw.js` (`takt-v333`) und der Überschrift hier gemeinsam hochzählen, nie dieselbe zweimal. Die Stelle mit `ver` bleibt Zeichen für Zeichen so.
+- Vorher `NODE_PATH=<ordner mit playwright> node tests/alle.js` grün; dann nach `main` (dauerhaft erlaubt, landet auf seinem Handy).
+- Öffentliches Repo: keine Schlüssel, keine Dateien oder Zahlen von ihm.
+- Die iPhone-App baut nur sein Mac, außer er sagt für einen Bau ausdrücklich „über GitHub“ (Workflow danach wieder löschen).

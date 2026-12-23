@@ -3,9 +3,9 @@ import EventKit
 import Foundation
 import WidgetKit
 
-/// Termine aus dem Kalender des iPhones (ab 1.3). Der Kalender von Apple bleibt der Speicher: Track. liest dort und schreibt dorthin,
+/// Termine aus dem Kalender des iPhones (ab 1.3). Der Kalender von Apple bleibt der Speicher: Planer. liest dort und schreibt dorthin,
 /// legt aber selbst keine Termine ab. So bleiben iCloud, Einladungen, abonnierte Kalender, die Apple Watch und vor allem die Erinnerungen von Apple
-/// (sie kommen auch, wenn Track. abgelaufen ist) wie sie sind.
+/// (sie kommen auch, wenn Planer. abgelaufen ist) wie sie sind.
 /// Die Web-App bekommt die Termine von zwölf Monaten zurück bis dreizehn Monate voraus als Liste, je Termin:
 /// id (Kennung im Kalender), s und e (Beginn und Ende in Millisekunden), t (Titel), g (ganztägig), o (Ort), w (lässt sich ändern),
 /// r (wiederholt sich), er (Erinnerung in Minuten vor dem Beginn; negativ = danach), k und f (Name und Farbe des Kalenders).
@@ -67,8 +67,8 @@ final class Termine {
         beobachten()
         reihe.async {
             let antwort = self.liste(Date())
-            // Für das große Widget (ab 1.4): heute bis übermorgen in die App-Gruppe; hat sich etwas geändert, zeichnet es neu
-            if Tagesblick.merken(Tagesblick.ausKalender(self.lager, Date())) { WidgetCenter.shared.reloadTimelines(ofKind: "tag"); WidgetCenter.shared.reloadTimelines(ofKind: "termine") }   // auch „Nächster Termin“ auf dem Sperrbildschirm (Audit 5.12.)
+            // Für die Widgets: in die App-Gruppe legen; hat sich etwas geändert, zeichnen sie neu
+            if Tagesblick.merken(Tagesblick.ausKalender(self.lager, Date())) { WidgetCenter.shared.reloadAllTimelines() }
             DispatchQueue.main.async { dann(antwort) }
         }
     }
@@ -136,7 +136,7 @@ final class Termine {
     /// den der Nutzer in iOS für neue Termine gewählt hat. „er“ fehlt: Erinnerungen bleiben, wie sie sind; eine Zahl: Minuten vor dem Beginn; sonst: keine.
     /// Geändert wird bei einem Termin, der sich wiederholt, nur dieses eine Vorkommen. Ergebnis: leer oder der Grund, warum es nicht ging.
     func speichern(_ auftrag: [String: Any], _ dann: @escaping (String) -> Void) {
-        guard zustand == "an" else { return dann("Track. darf den Kalender nicht benutzen.") }
+        guard zustand == "an" else { return dann("Planer. darf den Kalender nicht benutzen.") }
         reihe.async {
             let fehler = self.schreiben(auftrag)
             DispatchQueue.main.async { dann(fehler) }
@@ -176,7 +176,7 @@ final class Termine {
     /// Nach der Schnelleingabe (ab 1.6): Das große Widget zeigt den neuen Termin sofort, auch wenn die Web-App gerade nicht läuft
     func widgetNeu() {
         reihe.async {
-            if Tagesblick.merken(Tagesblick.ausKalender(self.lager, Date())) { WidgetCenter.shared.reloadTimelines(ofKind: "tag"); WidgetCenter.shared.reloadTimelines(ofKind: "termine") }   // auch „Nächster Termin“ auf dem Sperrbildschirm (Audit 5.12.)
+            if Tagesblick.merken(Tagesblick.ausKalender(self.lager, Date())) { WidgetCenter.shared.reloadAllTimelines() }
         }
     }
 
@@ -193,7 +193,7 @@ final class Termine {
 
     /// Löscht einen Termin ({ id, s0 }), bei einem, der sich wiederholt, nur dieses Vorkommen. Ist er schon weg, gilt das als gelungen.
     func loeschen(_ auftrag: [String: Any], _ dann: @escaping (String) -> Void) {
-        guard zustand == "an" else { return dann("Track. darf den Kalender nicht benutzen.") }
+        guard zustand == "an" else { return dann("Planer. darf den Kalender nicht benutzen.") }
         reihe.async {
             let fehler = self.entfernen(auftrag)
             DispatchQueue.main.async { dann(fehler) }
@@ -218,7 +218,7 @@ final class Termine {
     private func probe() -> String {
         let kalender = Calendar.current
         let beginn = (kalender.date(byAdding: .day, value: 1, to: kalender.startOfDay(for: Date())) ?? Date()).addingTimeInterval(10 * 3600)
-        let name = "Track Selbsttest \(Int(Date().timeIntervalSince1970))"
+        let name = "Planer Selbsttest \(Int(Date().timeIntervalSince1970))"
         let s = Termine.ms(beginn), e = Termine.ms(beginn.addingTimeInterval(3600))
         let mit = { (titel: String) -> [[String: Any]] in ((self.liste(Date())["liste"] as? [[String: Any]]) ?? []).filter { ($0["t"] as? String) == titel } }
         let f1 = schreiben(["t": name, "s": s, "e": e, "er": 30, "kal": lager.defaultCalendarForNewEvents?.calendarIdentifier ?? ""])

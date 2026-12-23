@@ -10,19 +10,9 @@
 	<key>TrackGruppe</key>
 	<string>$(TRACK_GRUPPE)</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>Track. zeigt deine Termine auf Heute und im Kalender und trägt neue Termine für dich ein.</string>
+	<string>Planer. zeigt deine Termine im Kalender und in den Widgets und trägt neue Termine für dich ein.</string>
 	<key>NSCalendarsUsageDescription</key>
-	<string>Track. zeigt deine Termine auf Heute und im Kalender und trägt neue Termine für dich ein.</string>
-	<key>UIBackgroundModes</key>
-	<array>
-		<string>fetch</string>
-	</array>
-	<key>BGTaskSchedulerPermittedIdentifiers</key>
-	<array>
-		<string>de.trackapp.planer.hochladen</string>
-	</array>
-	<key>NSSupportsLiveActivities</key>
-	<true/>
+	<string>Planer. zeigt deine Termine im Kalender und in den Widgets und trägt neue Termine für dich ein.</string>
 	<key>UIFileSharingEnabled</key>
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
@@ -43,5 +33,7 @@
 			</array>
 		</dict>
 	</array>
+	<key>UIUserInterfaceStyle</key>
+	<string>Dark</string>
 </dict>
 </plist>

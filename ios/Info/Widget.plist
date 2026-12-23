@@ -10,7 +10,7 @@
 	<key>TrackGruppe</key>
 	<string>$(TRACK_GRUPPE)</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>Track. zeigt deine Termine von heute bis übermorgen im Widget.</string>
+	<string>Planer. zeigt deine Termine im Widget.</string>
 	<key>NSExtension</key>
 	<dict>
 		<key>NSExtensionPointIdentifier</key>
